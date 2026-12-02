@@ -1,7 +1,6 @@
 
 
 function checkAnswer() {
-
     const name = document.getElementById("UserName").value.trim();
     const nameS = document.getElementById("UserNameS").value.trim();
     const email = document.getElementById("UserEmail").value.trim();
@@ -22,11 +21,8 @@ function checkAnswer() {
     let totalScore = 0;
 
     for (let question in correctAnswers) {
-
         const selected = Array.from(
-            document.querySelectorAll(
-                `input[name="${question}"]:checked`
-            )
+            document.querySelectorAll(`input[name="${question}"]:checked`)
         ).map(input => input.value);
 
         const correct = correctAnswers[question];
@@ -37,10 +33,7 @@ function checkAnswer() {
 
         if (isCorrect) {
             totalScore += 10;
-        } else if (
-            selected.length === 1 &&
-            correct.includes(selected[0])
-        ) {
+        } else if (selected.length === 1 && correct.includes(selected[0])) {
             totalScore += 5;
         }
     }
@@ -55,22 +48,30 @@ function checkAnswer() {
         date: new Date().toLocaleString()
     };
 
-    let participants = JSON.parse(
-        localStorage.getItem("participants") || "[]"
-    );
-
+    let participants = JSON.parse(localStorage.getItem("participants") || "[]");
     participants.push(participant);
-
-    localStorage.setItem(
-        "participants",
-        JSON.stringify(participants)
-    );
+    localStorage.setItem("participants", JSON.stringify(participants));
 
     document.getElementById("finalScore").textContent =
         name + ", tavo rezultatas: " + totalScore + " / 30 taškų!";
 
+    // Atvaizduojame įvestus duomenis formos apačioje
+    const resultBox = document.getElementById("participantResult");
+    if (resultBox) {
+        resultBox.innerHTML = `
+            <div class="result-card">
+                <p>Vardas: ${participant.name}</p>
+                <p>Pavardė: ${participant.nameS}</p>
+                <p>El. paštas: <a href="mailto:${participant.email}">${participant.email}</a></p>
+                <p>Tel. Numeris: ${participant.telnr}</p>
+                <p>Adresas: ${participant.adr}</p>
+            </div>
+        `;
+    }
+
     console.log("Išsaugoti dalyviai:", participants);
 }
+
 
 const pradiniaiSkills = [
     { pavadinimas: "AutoCAD projektavimas", busena: "Atlikta", taskai: 120 },
