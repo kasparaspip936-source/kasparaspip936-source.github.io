@@ -1,16 +1,168 @@
 
 
+document.addEventListener("DOMContentLoaded", () => {
+    const nameInput = document.getElementById("UserName");
+    const surnameInput = document.getElementById("UserNameS");
+    const emailInput = document.getElementById("UserEmail");
+    const telInput = document.getElementById("UserTelNr");
+    const adrInput = document.getElementById("UserAdr");
+    const submitBtn = document.getElementById("submitBtn");
+
+    // Leidžiamos tik lietuviškos ir lotyniškos raidės bei tarpas/brūkšnelis (dvigubiems vardams)
+    const nameRegex = /^[a-zA-ZąčęėįšųūžĄČĘĖĮŠŲŪŽ\s-]+$/;
+    // Standartinis el. pašto formatas
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    // Pagalbinė funkcija klaidoms rodyti / slėpti
+    function setError(input, errorId, message) {
+        const errorEl = document.getElementById(errorId);
+        if (message) {
+            errorEl.textContent = message;
+            input.classList.add("input-invalid");
+            input.classList.remove("input-valid");
+            return false;
+        } else {
+            errorEl.textContent = "";
+            input.classList.remove("input-invalid");
+            input.classList.add("input-valid");
+            return true;
+        }
+    }
+
+    // Automatinis telefono numerio formatavimas (+370 6xx xxxxx)
+    telInput.addEventListener("input", (e) => {
+        // Paliekame tik skaitmenis
+        let digits = e.target.value.replace(/\D/g, "");
+
+        // Jei vartotojas pradeda vesti "86..." arba "06...", pakeičiame į "3706..."
+        if (digits.startsWith("86") || digits.startsWith("06")) {
+            digits = "370" + digits.slice(1);
+        } else if (digits.startsWith("6")) {
+            digits = "370" + digits;
+        }
+
+        // Apribojame ilgį iki 11 skaitmenų (370 + 8 skaitmenys)
+        digits = digits.slice(0, 11);
+
+        // Suformatuojame su "+" ir tarpais: +370 6xx xxxxx
+        let formatted = "";
+        if (digits.length > 0) {
+            formatted = "+" + digits.slice(0, 3);
+        }
+        if (digits.length > 3) {
+            formatted += " " + digits.slice(3, 6);
+        }
+        if (digits.length > 6) {
+            formatted += " " + digits.slice(6, 11);
+        }
+
+        e.target.value = formatted;
+        validateForm();
+    });
+
+    // Visos formos tikrinimas realiu laiku
+    function validateForm() {
+        let isValid = true;
+
+        // 1. Vardas
+        const nameVal = nameInput.value.trim();
+        if (nameVal === "") {
+            isValid = setError(nameInput, "err-UserName", "") && false;
+            nameInput.classList.remove("input-invalid", "input-valid");
+        } else if (!nameRegex.test(nameVal)) {
+            isValid = setError(nameInput, "err-UserName", "Vardas gali būti sudarytas tik iš raidžių.");
+        } else {
+            setError(nameInput, "err-UserName", "");
+        }
+
+        // 2. Pavardė
+        const surnameVal = surnameInput.value.trim();
+        if (surnameVal === "") {
+            isValid = setError(surnameInput, "err-UserNameS", "") && false;
+            surnameInput.classList.remove("input-invalid", "input-valid");
+        } else if (!nameRegex.test(surnameVal)) {
+            isValid = setError(surnameInput, "err-UserNameS", "Pavardė gali būti sudaryta tik iš raidžių.");
+        } else {
+            setError(surnameInput, "err-UserNameS", "");
+        }
+
+        // 3. El. paštas
+        const emailVal = emailInput.value.trim();
+        if (emailVal === "") {
+            isValid = setError(emailInput, "err-UserEmail", "") && false;
+            emailInput.classList.remove("input-invalid", "input-valid");
+        } else if (!emailRegex.test(emailVal)) {
+            isValid = setError(emailInput, "err-UserEmail", "Netinkamas el. pašto formatas (pvz., vardas@pastas.lt).");
+        } else {
+            setError(emailInput, "err-UserEmail", "");
+        }
+
+        // 4. Telefonas (turi būti 11 skaitmenų, t. y. 15 simbolių su tarpais ir "+")
+        const telDigits = telInput.value.replace(/\D/g, "");
+        if (telDigits.length === 0) {
+            isValid = setError(telInput, "err-UserTelNr", "") && false;
+            telInput.classList.remove("input-invalid", "input-valid");
+        } else if (telDigits.length < 11) {
+            isValid = setError(telInput, "err-UserTelNr", "Įveskite pilną telefono numerį (+370 6xx xxxxx).");
+        } else {
+            setError(telInput, "err-UserTelNr", "");
+        }
+
+        // 5. Adresas
+        const adrVal = adrInput.value.trim();
+        if (adrVal === "") {
+            isValid = setError(adrInput, "err-UserAdr", "") && false;
+            adrInput.classList.remove("input-invalid", "input-valid");
+        } else if (adrVal.length < 4) {
+            isValid = setError(adrInput, "err-UserAdr", "Įveskite pilną adresą.");
+        } else {
+            setError(adrInput, "err-UserAdr", "");
+        }
+
+        // Įjungiame arba išjungiame mygtuką "Siųsti"
+        submitBtn.disabled = !isValid;
+        return isValid;
+    }
+
+    // Prijungiame tikrinimą visiems tekstiniams laukams
+    [nameInput, surnameInput, emailInput, adrInput].forEach(input => {
+        input.addEventListener("input", validateForm);
+    });
+
+    // Padarome validateForm pasiekiamą išorėje (kad veiktų išvalius formą)
+    window.triggerValidation = validateForm;
+});
+
+// Mygtuko "Išvalyti" funkcija
+function clearForm() {
+    const form = document.getElementById("quizForm");
+    form.reset(); // Išvalo visus input ir checkbox laukelius
+
+    // Pašaliname visas klaidų žinutes ir spalvų rėmelius
+    document.querySelectorAll(".error-msg").forEach(el => el.textContent = "");
+    document.querySelectorAll("#quizForm input").forEach(input => {
+        input.classList.remove("input-invalid", "input-valid");
+    });
+
+    // Išvalome rezultatų blokus
+    document.getElementById("finalScore").textContent = "";
+    document.getElementById("participantResult").innerHTML = "";
+
+    // Vėl išjungiame mygtuką "Siųsti"
+    document.getElementById("submitBtn").disabled = true;
+}
+
+// Mygtuko "Siųsti" funkcija
 function checkAnswer() {
+    if (!window.triggerValidation()) {
+        return;
+    }
+
     const name = document.getElementById("UserName").value.trim();
     const nameS = document.getElementById("UserNameS").value.trim();
     const email = document.getElementById("UserEmail").value.trim();
     const telnr = document.getElementById("UserTelNr").value.trim();
     const adr = document.getElementById("UserAdr").value.trim();
-
-    if (!name || !email || !nameS || !telnr || !adr) {
-        alert("Trūksta duomenų");
-        return;
-    }
 
     const correctAnswers = {
         q1: ["Rotorius", "Statorius"],
@@ -55,7 +207,6 @@ function checkAnswer() {
     document.getElementById("finalScore").textContent =
         name + ", tavo rezultatas: " + totalScore + " / 30 taškų!";
 
-    // Atvaizduojame įvestus duomenis formos apačioje
     const resultBox = document.getElementById("participantResult");
     if (resultBox) {
         resultBox.innerHTML = `
