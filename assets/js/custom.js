@@ -73,76 +73,146 @@ function checkAnswer() {
 }
 
 const skills = [
-    {
-        pavadinimas: "AutoCAD projektavimas",
-        busena: "Atlikta",
-        taskai: 120
-    },
-    {
-        pavadinimas: "Python programavimas",
-        busena: "Atlikta",
-        taskai: 112
-    },
-    {
-        pavadinimas: "Elektros darbai",
-        busena: "Mokomasi",
-        taskai: 93
-    },
-    {
-        pavadinimas: "MATLAB",
-        busena: "Mokomasi",
-        taskai: 65
-    },
-    {
-        pavadinimas: "PCB projektavimas",
-        busena: "Planuojama",
-        taskai: 23
-    },
-    {
-        pavadinimas: "Puslapių kūrimas",
-        busena: "Planuojama",
-        taskai: 35
-    }
+    { pavadinimas: "AutoCAD projektavimas", busena: "Atlikta", taskai: 120 },
+    { pavadinimas: "Python programavimas", busena: "Atlikta", taskai: 112 },
+    { pavadinimas: "Elektros darbai", busena: "Mokomasi", taskai: 93 },
+    { pavadinimas: "MATLAB", busena: "Mokomasi", taskai: 65 },
+    { pavadinimas: "PCB projektavimas", busena: "Planuojama", taskai: 23 },
+    { pavadinimas: "Puslapių kūrimas", busena: "Planuojama", taskai: 35 }
 ];
+
+// Rangai pritaikyti pagal tavo pirmoje lentelėje nurodytus pavadinimus
+function gautiLygioInfo(taskai) {
+    if (taskai <= 40) {
+        return {
+            lygis: "1 lygis (Pradedantysis)",
+            procentai: (taskai / 40) * 100,
+            likoText: `Iki 2 lygio liko: ${41 - taskai} tšk.`,
+            klase: "level-1"
+        };
+    } else if (taskai <= 80) {
+        return {
+            lygis: "2 lygis (Praktikantas)",
+            procentai: ((taskai - 40) / 40) * 100,
+            likoText: `Iki 3 lygio liko: ${81 - taskai} tšk.`,
+            klase: "level-2"
+        };
+    } else if (taskai <= 100) {
+        return {
+            lygis: "3 lygis (Specialistas)",
+            procentai: ((taskai - 80) / 20) * 100,
+            likoText: `Iki 4 lygio liko: ${101 - taskai} tšk.`,
+            klase: "level-3"
+        };
+    } else {
+        return {
+            lygis: "4 lygis (Profesionalas)",
+            procentai: 100,
+            likoText: "Pasiektas aukščiausias lygis!",
+            klase: "level-4"
+        };
+    }
+}
+
+// Atnaujina būtent antrąją (statistikos) lentelę pagal ID
+function atnaujintiLentele() {
+    const visoIgudziu = skills.length;
+    const atliktuIgudziu = skills.filter(skill => skill.busena === "Atlikta").length;
+    const procentas = visoIgudziu > 0 
+        ? Math.round((atliktuIgudziu / visoIgudziu) * 100) 
+        : 0;
+
+    const visoEl = document.getElementById("viso-igudziu");
+    const atliktuEl = document.getElementById("atliktu-igudziu");
+    const procentasEl = document.getElementById("atliktu-procentas");
+
+    if (visoEl && atliktuEl && procentasEl) {
+        visoEl.textContent = visoIgudziu;
+        atliktuEl.textContent = atliktuIgudziu;
+        procentasEl.textContent = `${procentas}%`;
+    }
+}
 
 const grupes = ["Atlikta", "Mokomasi", "Planuojama"];
 const container = document.getElementById("skills-container");
 
-grupes.forEach(busena => {
+function atvaizduotiSkills() {
+    if (!container) return;
+    container.innerHTML = "";
 
-    const grupesSkills = skills.filter(
-        skill => skill.busena === busena
-    );
+    // Atnaujiname statistikos lentelę
+    atnaujintiLentele();
 
-    const grupe = document.createElement("div");
-    grupe.classList.add("skill-group");
+    // Apskaičiuojame bendrus taškus tik iš "Atlikta" kategorijos
+    const bendriTaskai = skills
+        .filter(skill => skill.busena === "Atlikta")
+        .reduce((suma, skill) => suma + skill.taskai, 0);
 
-    grupe.innerHTML = `
-        <h2>${busena}</h2>
-        <div class="skills-grid"></div>
-    `;
+    // Sukuriame bendrų taškų suvestinę
+    const suvestine = document.createElement("div");
+    suvestine.classList.add("total-points-box");
+    suvestine.innerHTML = `<h2>Bendri surinkti taškai: <span>${bendriTaskai}</span> tšk.</h2>`;
+    container.appendChild(suvestine);
 
-    const grid = grupe.querySelector(".skills-grid");
+    // Generuojame kategorijas ir korteles
+    grupes.forEach(busena => {
+        const grupesSkills = skills.filter(skill => skill.busena === busena);
 
-    grupesSkills.forEach(skill => {
+        const grupe = document.createElement("div");
+        grupe.classList.add("skill-group");
 
-        const card = document.createElement("div");
-        card.classList.add("skill-card");
-
-        card.innerHTML = `
-            <h3>${skill.pavadinimas}</h3>
-            <p>Būsena: ${skill.busena}</p>
-            <p>Taškai: ${skill.taskai}</p>
-
-            <div class="progress-bar">
-                <div class="progress"
-                     style="width: ${Math.min(skill.taskai / 120 * 100, 100)}%">
-                </div>
-            </div>
+        grupe.innerHTML = `
+            <h2>${busena} (${grupesSkills.length})</h2>
+            <div class="skills-grid"></div>
         `;
 
-        grid.appendChild(card);
-    });
+        const grid = grupe.querySelector(".skills-grid");
 
-    container.appendChild(grupe);
-});
+        grupesSkills.forEach(skill => {
+            const lygioInfo = gautiLygioInfo(skill.taskai);
+
+            const card = document.createElement("div");
+            card.classList.add("skill-card");
+
+            card.innerHTML = `
+                <h3>${skill.pavadinimas}</h3>
+                <p>Taškai: <strong>${skill.taskai}</strong> (${lygioInfo.lygis})</p>
+                <p class="next-level-info">${lygioInfo.likoText}</p>
+
+                <div class="progress-bar">
+                    <div class="progress ${lygioInfo.klase}"
+                         style="width: ${lygioInfo.procentai}%">
+                    </div>
+                </div>
+
+                <div class="status-buttons">
+                    ${grupes.map(btnBusena => `
+                        <button 
+                            type="button"
+                            class="status-btn ${skill.busena === btnBusena ? 'active' : ''}" 
+                            data-busena="${btnBusena}">
+                            ${btnBusena}
+                        </button>
+                    `).join("")}
+                </div>
+            `;
+
+            const buttons = card.querySelectorAll(".status-btn");
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const naujaBusena = btn.getAttribute("data-busena");
+                    if (skill.busena !== naujaBusena) {
+                        skill.busena = naujaBusena;
+                        atvaizduotiSkills();
+                    }
+                });
+            });
+
+            grid.appendChild(card);
+        });
+
+        container.appendChild(grupe);
+    });
+}
+
+atvaizduotiSkills();

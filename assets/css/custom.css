@@ -373,3 +373,30 @@ body.services-page.aurora-page #footer {
     border-radius: 10px;
     transition: width 1s ease;
 }
+
+.status-buttons {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.status-btn {
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    background-color: #52646e;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+}
+
+.status-btn:hover {
+    background-color: #e0e0e0;
+}
+
+.status-btn.active {
+    background-color: #2196f3;
+    color: white;
+    border-color: #1976d2;
+    font-weight: bold;
+}
