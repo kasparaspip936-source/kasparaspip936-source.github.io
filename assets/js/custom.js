@@ -72,7 +72,7 @@ function checkAnswer() {
     console.log("Išsaugoti dalyviai:", participants);
 }
 
-const skills = [
+const pradiniaiSkills = [
     { pavadinimas: "AutoCAD projektavimas", busena: "Atlikta", taskai: 120 },
     { pavadinimas: "Python programavimas", busena: "Atlikta", taskai: 112 },
     { pavadinimas: "Elektros darbai", busena: "Mokomasi", taskai: 93 },
@@ -81,7 +81,29 @@ const skills = [
     { pavadinimas: "Puslapių kūrimas", busena: "Planuojama", taskai: 35 }
 ];
 
-// Rangai pritaikyti pagal tavo pirmoje lentelėje nurodytus pavadinimus
+const STORAGE_KEY = "mano_igudziai_data";
+
+// 2. Užkrauname išsaugotus duomenis iš localStorage (jei yra)
+function uzkrautiSkills() {
+    const issaugoti = localStorage.getItem(STORAGE_KEY);
+    if (issaugoti) {
+        try {
+            return JSON.parse(issaugoti);
+        } catch (e) {
+            console.error("Klaida nuskaitant duomenis iš localStorage:", e);
+        }
+    }
+    // Jei nieko neišsaugota, grąžiname pradinių duomenų kopiją
+    return JSON.parse(JSON.stringify(pradiniaiSkills));
+}
+
+// 3. Išsaugome dabartinį sąrašą į localStorage
+function issaugotiSkills() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(skills));
+}
+
+let skills = uzkrautiSkills();
+
 function gautiLygioInfo(taskai) {
     if (taskai <= 40) {
         return {
@@ -114,7 +136,6 @@ function gautiLygioInfo(taskai) {
     }
 }
 
-// Atnaujina būtent antrąją (statistikos) lentelę pagal ID
 function atnaujintiLentele() {
     const visoIgudziu = skills.length;
     const atliktuIgudziu = skills.filter(skill => skill.busena === "Atlikta").length;
@@ -203,6 +224,7 @@ function atvaizduotiSkills() {
                     const naujaBusena = btn.getAttribute("data-busena");
                     if (skill.busena !== naujaBusena) {
                         skill.busena = naujaBusena;
+                        issaugotiSkills(); // 4. Išsaugome pakeitimą į localStorage
                         atvaizduotiSkills();
                     }
                 });
@@ -215,4 +237,5 @@ function atvaizduotiSkills() {
     });
 }
 
+// Paleidžiame kodą
 atvaizduotiSkills();
